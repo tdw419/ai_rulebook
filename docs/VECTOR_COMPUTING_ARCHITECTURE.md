@@ -19,7 +19,23 @@ Traditionally, Vector DBs are used for **Retrieval** (finding similar items). We
 
 ---
 
-## 2. The 5-Layer Stack
+## 2. The Question: Vibe Coder vs. Vector Native Apps
+
+**Why not just generate Python/TS code ("Vibe Coding")?**
+Generating code is useful (and supported via `V.EXEC_CODE`), but it has limitations:
+1.  **Translation Loss:** Converting semantic intent to text code and back is lossy.
+2.  **Rigidity:** Compiled/Interpreted code is hard for an AI to modify in real-time.
+3.  **Opacity:** The AI cannot "see" the internal state of a running binary easily.
+
+**The Solution: Vector-Native Applications (V-Apps)**
+Instead of generating a script, the AI builds a **V-App**: a persistent graph of vectors in the DB.
+*   **Semantic Coherence:** The logic *is* vectors. The AI can introspect and modify the running application by simply querying the DB.
+*   **Self-Optimization:** The System Daemon can "refactor" a running V-App by optimizing its vector graph without recompiling.
+*   **Portability:** V-Apps run on any system with an sVCU, regardless of underlying hardware.
+
+---
+
+## 3. The 5-Layer Stack
 
 ### LAYER-0: Raw Substrate (Existing)
 *   **Storage:** Qdrant cluster.
@@ -36,6 +52,7 @@ We define a formal schema for **Vector Operations (V-OPs)**.
 | **`V.CLUSTER`** | Grouping/Pattern finding | List of Vectors | Cluster Centroids |
 | **`V.GENERATE`** | LLM Generation | Prompt Vector | Text/Code Vector |
 | **`V.EXEC_CODE`** | External Runtime Execution | Code Vector + Input Vector | Result Vector |
+| **`V.PLAN`** | Planning | Goal Vector | Sequence of V-OPs |
 
 ### LAYER-2: Software Vector Control Unit (sVCU)
 The "CPU" loop that drives the system:
@@ -64,7 +81,22 @@ A "Mental Simulation" loop for the AI.
 
 ---
 
-## 3. Implementation Roadmap
+## 4. Vector-Native Application (V-App) Structure
+
+A **V-App** is a persistent collection within the Vector DB consisting of:
+1.  **Manifest Vector:** Metadata (Name, Version, Permissions).
+2.  **Instruction Graph:** A directed graph of V-OPs defining the logic.
+3.  **State Vectors:** Persistent data specific to this app instance.
+4.  **Interface Vectors:** Defined inputs and outputs.
+
+**How to Build One:**
+1.  **Define:** AI generates a `V-PDL` (Vector Program Definition Language) struct.
+2.  **Install:** VRE ingests the V-PDL and creates the necessary vectors in Qdrant.
+3.  **Run:** sVCU executes the root instruction of the V-App.
+
+---
+
+## 5. Implementation Roadmap
 
 ### Phase 1: Foundation (Current)
 - [x] Vectorize Code & Truths.

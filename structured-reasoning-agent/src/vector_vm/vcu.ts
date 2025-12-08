@@ -1,6 +1,6 @@
 // structured-reasoning-agent/src/vector_vm/vcu.ts
 
-import { Vector, VectorOpcode, VectorOpCodeType, VectorControlRegisters, IVectorVM } from './types';
+import { Vector, VectorOpcode, VectorOpCodeType, VectorControlRegisters, IVectorVM, VectorApp } from './types';
 
 /**
  * The Vector Control Unit (sVCU).
@@ -16,6 +16,7 @@ export class VectorControlUnit implements IVectorVM {
 
     // Mock storage for demonstration (Replace with Qdrant client)
     private vectorMemory: Map<string, Vector> = new Map();
+    private installedApps: Map<string, VectorApp> = new Map();
 
     constructor() {
         console.log("Vector Control Unit (sVCU) Initialized.");
@@ -78,6 +79,32 @@ export class VectorControlUnit implements IVectorVM {
             default:
                 throw new Error(`Unknown Opcode: ${opcode.metadata.operation_name}`);
         }
+    }
+
+    // --- V-App Management ---
+
+    public async installApp(app: VectorApp): Promise<void> {
+        console.log(`[sVCU] Installing V-App: ${app.manifest.name} (v${app.manifest.version})`);
+        this.installedApps.set(app.id, app);
+        // In a real system, we would:
+        // 1. Store the manifest vector
+        // 2. Store the instruction vectors (the program)
+        // 3. Store the initial state vectors
+    }
+
+    public async runApp(appId: string, input: Vector): Promise<Vector> {
+        const app = this.installedApps.get(appId);
+        if (!app) throw new Error(`App ${appId} not found.`);
+
+        console.log(`[sVCU] Running V-App: ${app.manifest.name}`);
+
+        // 1. Load App State into Context
+        // 2. Set Instruction Pointer to the start of the App's program
+        const startOp = app.program.instructions[0];
+
+        // 3. Begin Execution Cycle
+        // For simplicity, we just execute the first op here
+        return this.execute(startOp);
     }
 
     // --- Primitive Vector Operations (V-OPs) ---

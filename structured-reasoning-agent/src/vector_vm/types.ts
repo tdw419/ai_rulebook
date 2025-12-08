@@ -20,7 +20,7 @@ export interface Vector {
     id: string;
     values: number[]; // The high-dimensional embedding
     metadata: Record<string, any>;
-    type: 'intent' | 'skill' | 'context' | 'memory' | 'opcode' | 'data';
+    type: 'intent' | 'skill' | 'context' | 'memory' | 'opcode' | 'data' | 'manifest' | 'state';
 }
 
 /**
@@ -36,6 +36,7 @@ export interface VectorOpcode extends Vector {
         params: Record<string, any>; // Scalar parameters
         execution_priority: number;
         status?: 'pending' | 'running' | 'done' | 'error';
+        next_op_condition?: string; // Logic for branching (e.g., "similarity > 0.8")
     };
 }
 
@@ -45,6 +46,27 @@ export interface VectorOpcode extends Vector {
 export interface VectorProgram {
     id: string;
     instructions: VectorOpcode[];
+}
+
+/**
+ * Represents a Vector-Native Application (V-App).
+ * This is a persistent, named collection of vectors defining an application.
+ */
+export interface VectorApp {
+    id: string;
+    manifest: VectorAppManifest;
+    program: VectorProgram; // The core logic graph
+    initial_state: Vector[]; // Initial state vectors
+}
+
+export interface VectorAppManifest {
+    name: string;
+    version: string;
+    description: string;
+    author: string; // 'ai-agent' or 'human'
+    permissions: string[]; // e.g., ['read_truth', 'write_code']
+    input_interface: string[]; // Description of expected input vectors
+    output_interface: string[]; // Description of output vectors
 }
 
 /**
@@ -72,6 +94,10 @@ export interface IVectorVM {
 
     // The "Decode & Execute" step: Turn the vector into action
     execute(opcode: VectorOpcode): Promise<Vector>;
+
+    // V-App Management
+    installApp(app: VectorApp): Promise<void>;
+    runApp(appId: string, input: Vector): Promise<Vector>;
 
     // Memory management
     storeVector(vector: Vector): Promise<void>;
